@@ -2,48 +2,477 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Excel Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Data Viewer</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 2rem; }
-    #result { white-space: pre-wrap; margin-top: 1rem; }
-    table { border-collapse: collapse; margin-top: 1rem; }
-    td, th { border: 1px solid #ccc; padding: 0.5rem; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f5f5;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2d5a96 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.95;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Upload Section */
+    .upload-section {
+      background: white;
+      padding: 2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #e0e0e0;
+      flex-wrap: wrap;
+    }
+
+    .upload-section input[type="file"] {
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .upload-section button {
+      padding: 0.7rem 2rem;
+      background-color: #2d5a96;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background-color 0.3s;
+    }
+
+    .upload-section button:hover {
+      background-color: #1e3a8a;
+    }
+
+    .upload-section button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Status Messages */
+    .status-message {
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .status-message.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .status-message.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    .status-message.loading {
+      background-color: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      display: block;
+    }
+
+    /* Sheet Information */
+    .sheet-info {
+      background-color: #e3f2fd;
+      border-left: 4px solid #2d5a96;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .sheet-info h2 {
+      color: #1e3a8a;
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .sheet-info p {
+      color: #333;
+      margin: 0.3rem 0;
+    }
+
+    /* Result Container */
+    #result {
+      display: none;
+    }
+
+    /* Table Styling */
+    .table-section {
+      background: white;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-section h3 {
+      color: #1e3a8a;
+      margin-bottom: 1em;
+      font-size: 1.3rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #2d5a96;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    thead {
+      background-color: #2d5a96;
+      color: white;
+    }
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border: 1px solid #e0e0e0;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tbody tr:hover {
+      background-color: #f0f0f0;
+      transition: background-color 0.2s;
+    }
+
+    /* Notes Section */
+    .notes-section {
+      background: white;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .notes-section h3 {
+      color: #1e3a8a;
+      margin-bottom: 1em;
+      font-size: 1.3rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #2d5a96;
+    }
+
+    .note-item {
+      background-color: #fffacd;
+      border-left: 4px solid #ffc107;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 4px;
+    }
+
+    .note-item .note-range {
+      font-weight: 600;
+      color: #856404;
+      margin-bottom: 0.5rem;
+    }
+
+    .note-item .note-text {
+      color: #333;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #666;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+
+      .upload-section {
+        flex-direction: column;
+      }
+
+      .upload-section input[type="file"] {
+        width: 100%;
+      }
+
+      .upload-section button {
+        width: 100%;
+      }
+
+      .container {
+        padding: 1rem;
+      }
+
+      table {
+        font-size: 0.9rem;
+      }
+
+      th, td {
+        padding: 0.5rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>Excel Viewer</h1>
-  <p>This simple web interface lets you upload an Excel file and view tables/notes detected by the backend.</p>
+  <div class="hero">
+    <h1>📊 Excel Data Viewer</h1>
+    <p>Upload an Excel file to view its tables and notes in a formatted interface</p>
+  </div>
 
-  <input type="file" id="fileInput" accept=".xlsx,.xls" />
-  <button id="uploadBtn">Upload</button>
+  <div class="upload-section">
+    <input type="file" id="fileInput" accept=".xlsx,.xls" />
+    <button id="uploadBtn">Upload & Parse</button>
+  </div>
 
-  <div id="result"></div>
+  <div class="container">
+    <div class="status-message" id="statusMessage"></div>
+    <div class="sheet-info" id="sheetInfo"></div>
+    <div id="result"></div>
+  </div>
 
   <script>
+    // Utility function to escape HTML and prevent injection
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Render a single table to HTML
+    function renderTable(table) {
+      if (!table || !table.rows || table.rows.length === 0) {
+        return '';
+      }
+
+      let html = '<table>';
+      html += '<thead><tr>';
+
+      // First row as header
+      const headerRow = table.rows[0];
+      headerRow.forEach(cell => {
+        html += '<th>' + escapeHtml(cell ?? '') + '</th>';
+      });
+
+      html += '</tr></thead><tbody>';
+
+      // Remaining rows as body
+      for (let i = 1; i < table.rows.length; i++) {
+        html += '<tr>';
+        table.rows[i].forEach(cell => {
+          html += '<td>' + escapeHtml(cell ?? '') + '</td>';
+        });
+        html += '</tr>';
+      }
+
+      html += '</tbody></table>';
+      return html;
+    }
+
+    // Render all notes
+    function renderNotes(notes) {
+      if (!notes || notes.length === 0) {
+        return '';
+      }
+
+      let html = '<div class="notes-section"><h3>📝 Notes & Comments</h3>';
+      notes.forEach(note => {
+        html += `
+          <div class="note-item">
+            <div class="note-range"><strong>Cell:</strong> ${escapeHtml(note.range)}</div>
+            <div class="note-text">${escapeHtml(note.text)}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // Main render function
+    function renderExcelData(excelData) {
+      const resultDiv = document.getElementById('result');
+      const sheetInfoDiv = document.getElementById('sheetInfo');
+
+      if (!excelData || !excelData.sheetName) {
+        resultDiv.innerHTML = '<div class="empty-state"><p>No data to display</p></div>';
+        return;
+      }
+
+      // Render sheet information
+      const tablesCount = (excelData.tables || []).length;
+      const notesCount = (excelData.notes || []).length;
+
+      let sheetInfoHtml = `
+        <h2>Sheet: ${escapeHtml(excelData.sheetName)}</h2>
+        <p><strong>Tables Found:</strong> ${tablesCount}</p>
+        <p><strong>Notes/Comments Found:</strong> ${notesCount}</p>
+      `;
+
+      sheetInfoDiv.innerHTML = sheetInfoHtml;
+      sheetInfoDiv.style.display = 'block';
+
+      // Render all tables
+      let tablesHtml = '';
+      if (excelData.tables && excelData.tables.length > 0) {
+        excelData.tables.forEach(table => {
+          tablesHtml += `
+            <div class="table-section">
+              <h3>📋 ${escapeHtml(table.name)} <small>(${escapeHtml(table.range)})</small></h3>
+              ${renderTable(table)}
+            </div>
+          `;
+        });
+      }
+
+      // Render notes
+      const notesHtml = renderNotes(excelData.notes);
+
+      // Combine all HTML
+      const allHtml = tablesHtml + notesHtml;
+
+      if (!tablesHtml && !notesHtml) {
+        resultDiv.innerHTML = '<div class="empty-state"><p>No tables or notes found in the Excel file.</p></div>';
+      } else {
+        resultDiv.innerHTML = allHtml;
+      }
+
+      resultDiv.style.display = 'block';
+    }
+
+    // Status message handler
+    function showStatus(message, type = 'success') {
+      const statusDiv = document.getElementById('statusMessage');
+      statusDiv.textContent = message;
+      statusDiv.className = 'status-message ' + type;
+
+      if (type !== 'loading') {
+        setTimeout(() => {
+          statusDiv.className = 'status-message';
+        }, 5000);
+      }
+    }
+
+    // Upload handler
     const uploadBtn = document.getElementById('uploadBtn');
     const fileInput = document.getElementById('fileInput');
     const resultDiv = document.getElementById('result');
 
     uploadBtn.addEventListener('click', async () => {
       const file = fileInput.files[0];
-      if (!file) return alert('Please choose a file');
-      const buffer = await file.arrayBuffer();
-      const payload = {
-        file: {
-          name: file.name,
-          size: file.size,
-          buffer: Array.from(new Uint8Array(buffer)),
+
+      if (!file) {
+        showStatus('Please choose a file', 'error');
+        return;
+      }
+
+      try {
+        showStatus('Processing your file...', 'loading');
+        uploadBtn.disabled = true;
+
+        const buffer = await file.arrayBuffer();
+        const payload = {
+          file: {
+            name: file.name,
+            size: file.size,
+            buffer: Array.from(new Uint8Array(buffer)),
+          }
+        };
+
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || (data.error && !data.success)) {
+          const errorMsg = data.error?.message || 'Failed to process file';
+          showStatus('Error: ' + errorMsg, 'error');
+          resultDiv.style.display = 'none';
+          return;
         }
-      };
 
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+        if (data.success && data.data) {
+          showStatus('✓ File processed successfully!', 'success');
+          renderExcelData(data.data);
+        } else {
+          showStatus('Unexpected response format', 'error');
+        }
+      } catch (error) {
+        showStatus('Network error: ' + error.message, 'error');
+        resultDiv.style.display = 'none';
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
 
-      const data = await res.json();
-      resultDiv.textContent = JSON.stringify(data, null, 2);
+    // Allow upload on Enter key
+    fileInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') uploadBtn.click();
     });
   </script>
 </body>
