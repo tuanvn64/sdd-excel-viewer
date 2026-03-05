@@ -1,0 +1,90 @@
+{
+  "$schema": "https://claude.ai/.claude/settings.schema.json",
+  "description": "Deny-focused security policy for SDD Excel Viewer",
+  "version": "1.0",
+  "rules": {
+    "file_access": {
+      "policy": "deny_by_default",
+      "deny_patterns": [
+        ".env*",
+        "*.secret*",
+        "*credentials*",
+        "*api_key*",
+        "*.pem",
+        "*.p12",
+        "*.pfx",
+        "*.jks",
+        "*token*",
+        "*password*",
+        ".aws/*",
+        ".ssh/*"
+      ],
+      "allow": [
+        "src/**",
+        "components/**",
+        "pages/**",
+        "services/**",
+        "constants/**",
+        "public/**",
+        "*.json",
+        "*.md",
+        "*.ts",
+        "*.tsx"
+      ]
+    },
+    "bash_commands": {
+      "policy": "deny_by_default",
+      "deny_patterns": [
+        "rm -rf",
+        "git reset --hard",
+        "git clean -f",
+        "git push --force",
+        "git push -f",
+        "sudo.*rm",
+        "chmod.*000",
+        "cat.*env",
+        "echo.*key",
+        "export.*KEY",
+        "export.*SECRET"
+      ],
+      "allow": [
+        "git status",
+        "git log",
+        "git diff",
+        "git add",
+        "git commit",
+        "npm install",
+        "npm run dev",
+        "npm run build",
+        "npm run lint",
+        "npm run preview",
+        "node",
+        "npx",
+        "ls",
+        "pwd",
+        "find",
+        "grep",
+        "cat",
+        "head",
+        "tail"
+      ]
+    },
+    "git_operations": {
+      "policy": "allow_with_review",
+      "require_explicit": [
+        "push",
+        "force_push",
+        "reset",
+        "rebase"
+      ],
+      "require_commit_message": true,
+      "block_amend_previous": true
+    }
+  },
+  "security": {
+    "no_credential_logging": true,
+    "no_api_key_exposure": true,
+    "block_exfiltration_attempts": true,
+    "require_destructive_confirmation": true
+  }
+}
