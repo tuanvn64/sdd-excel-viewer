@@ -1,0 +1,24 @@
+
+{
+  "name": "123 TOOLS",
+  "short_name": "123 TOOLS",
+  "description": "Tiện ích dữ liệu thông minh cho mọi người",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2740/2740660.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/128/2740/2740660.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}
